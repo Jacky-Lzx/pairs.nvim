@@ -10,7 +10,7 @@ Quote and bracket pairing, surround editing and rainbow brackets.
 
 ## Requirements
 
-Neovim **0.11+**. No runtime dependencies. Disable competing automatic pairing engines. Tree-sitter support is optional.
+Neovim **0.12+** and `Jacky-Lzx/base-tools.nvim` are required. Disable competing automatic pairing engines. Tree-sitter support is optional.
 
 ## Installation
 
@@ -19,6 +19,7 @@ With lazy.nvim:
 ```lua
 {
   "Jacky-Lzx/pairs.nvim",
+  dependencies = { "Jacky-Lzx/base-tools.nvim" },
   main = "pairs",
   opts = {},
 }

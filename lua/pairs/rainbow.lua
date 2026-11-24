@@ -447,7 +447,6 @@ function M.setup(candidate)
       end
       return true
     end,
-    -- on_line is used for compatibility with Neovim 0.11.
     on_line = function(_, win, buf, row)
       local state = states[buf]
       if not state then

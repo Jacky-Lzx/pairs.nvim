@@ -4,7 +4,17 @@
     "unit",
     "ui"
   ],
-  "defaults": {},
+  "defaults": {
+    "BASE_TOOLS_PATH": "{root}/../base-tools.nvim",
+    "LUA_PATH": "$BASE_TOOLS_PATH/lua/?.lua;$BASE_TOOLS_PATH/lua/?/init.lua;;"
+  },
+  "fixtures": {
+    "base-tools.nvim": {
+      "repository": "Jacky-Lzx/base-tools.nvim",
+      "revision": "f0f0ae1948ee92beabc9ea2af9786c61c1f15da6",
+      "path": "$BASE_TOOLS_PATH"
+    }
+  },
   "cases": [
     {
       "name": "docs",

@@ -13,8 +13,8 @@ CONTENTS                                                               *pairs*
 ==============================================================================
 QUICK START                                                 *pairs-quickstart*
 
-Requires Neovim 0.11+. No runtime dependencies. Disable competing automatic
-pairing engines. Tree-sitter support is optional.
+Requires Neovim 0.12+ and Jacky-Lzx/base-tools.nvim. Disable competing
+automatic pairing engines. Tree-sitter support is optional.
 
 >lua
     require("pairs").setup({})
@@ -41,7 +41,7 @@ below.
 
 *pairs.nvim*
 
-Pure Lua, no runtime dependencies. Disable other auto-pairs plugins.
+Pairing, surround and rainbow brackets use Neovim’s native APIs.
 
 Follow a help link with CTRL-] and return with CTRL-T.
 

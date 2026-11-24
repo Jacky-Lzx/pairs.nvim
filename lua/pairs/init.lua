@@ -5,6 +5,10 @@ local pending_close
 local trace = require("pairs.trace")
 
 function M.setup(opts)
+  if vim.fn.has("nvim-0.12") ~= 1 then
+    error("pairs.nvim requires Neovim 0.12+")
+  end
+
   assert(opts == nil or type(opts) == "table", "pairs.nvim: setup expects a table")
   opts = vim.deepcopy(opts or {})
   -- Validate first so an invalid setup does not destroy a working configuration.
