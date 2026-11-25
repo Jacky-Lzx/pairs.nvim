@@ -295,43 +295,4 @@ function M.show()
   return buf
 end
 
-function M.command(args, bang)
-  local action = args[1]
-  if action == "export" then
-    assert(#args == 2, "pairs: usage: PairsTrace[!] export {file}")
-    M.export(args[2], bang)
-    vim.notify("Trace exported to " .. args[2], vim.log.levels.INFO, { title = "pairs.nvim" })
-    return
-  end
-  assert(#args == 1 and not bang, "pairs: use ! only with PairsTrace export {file}")
-  if action == "start" then
-    M.start()
-  elseif action == "stop" then
-    M.stop()
-  elseif action == "clear" then
-    M.clear()
-  elseif action == "show" then
-    return M.show()
-  else
-    error("pairs: expected start, stop, show, clear, or export {file}")
-  end
-end
-
-function M.complete(lead, line, pos)
-  local prefix = line:sub(1, pos)
-  if prefix:match("PairsTrace!?%s+export%s") then
-    return vim.fn.getcompletion(lead, "file")
-  end
-  if prefix:match("PairsTrace!?%s+%S+%s") then
-    return {}
-  end
-  local matches = {}
-  for _, action in ipairs({ "start", "stop", "show", "clear", "export" }) do
-    if action:sub(1, #lead) == lead then
-      matches[#matches + 1] = action
-    end
-  end
-  return matches
-end
-
 return M

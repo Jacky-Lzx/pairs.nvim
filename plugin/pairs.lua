@@ -3,7 +3,23 @@ if vim.g.loaded_pairs_nvim then
 end
 vim.g.loaded_pairs_nvim = true
 
-require("pairs.user_command").create_many({
+local function trace_command(run)
+  return function(args)
+    local ok, err = pcall(run, args)
+    if not ok then
+      vim.notify(tostring(err), vim.log.levels.ERROR, { title = "pairs.nvim", filetype = "text" })
+    end
+  end
+end
+
+local trace_control = trace_command(function(args)
+  assert(#args.fargs == 1 and not args.bang, "pairs: use ! only with PairsTrace export {file}")
+  require("pairs.trace")[args.fargs[1]]()
+end)
+
+local commands = require("pairs.user_command")
+local group = require("base_tools.user_command").group
+commands.create_many({
   {
     "PairsRainbowToggle",
     function()
@@ -36,21 +52,30 @@ require("pairs.user_command").create_many({
       end,
     },
   },
-  {
-    "PairsTrace",
-    function(args)
-      local ok, err = pcall(require("pairs.trace").command, args.fargs, args.bang)
-      if not ok then
-        vim.notify(tostring(err), vim.log.levels.ERROR, { title = "pairs.nvim", filetype = "text" })
-      end
-    end,
-    {
-      nargs = "+",
-      bang = true,
-      desc = "Trace actual pairing decisions and export local reproduction data",
-      complete = function(lead, line, pos)
-        return require("pairs.trace").complete(lead, line, pos)
-      end,
+  group("PairsTrace", {
+    on_unknown = trace_command(function(args)
+      assert(#args.fargs == 1 and not args.bang, "pairs: use ! only with PairsTrace export {file}")
+      error("pairs: expected start, stop, show, clear, or export {file}", 0)
+    end),
+    actions = {
+      { name = "start", run = trace_control },
+      { name = "stop", run = trace_control },
+      { name = "show", run = trace_control },
+      { name = "clear", run = trace_control },
+      {
+        name = "export",
+        run = trace_command(function(args)
+          assert(#args.fargs == 2, "pairs: usage: PairsTrace[!] export {file}")
+          local path = args.fargs[2]
+          require("pairs.trace").export(path, args.bang)
+          vim.notify("Trace exported to " .. path, vim.log.levels.INFO, { title = "pairs.nvim" })
+        end),
+        complete = { "file" },
+      },
     },
-  },
+  }, {
+    nargs = "+",
+    bang = true,
+    desc = "Trace actual pairing decisions and export local reproduction data",
+  }),
 })

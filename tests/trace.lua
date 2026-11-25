@@ -354,17 +354,33 @@ return function(h)
     vim.fn.delete(path)
   end)
   test("trace: command validation and completion are explicit", function()
-    eq(pcall(trace.command, { "start", "extra" }, false), false)
-    eq(pcall(trace.command, { "start" }, true), false)
-    eq(pcall(trace.command, { "unknown" }, false), false)
-    eq(pcall(trace.command, { "export" }, false), false)
-    eq(trace.complete("st", "PairsTrace st", 13), { "start", "stop" })
-    eq(trace.complete("", "PairsTrace start ", 17), {})
-    local path = vim.fn.tempname() .. ".json"
+    local notifications = {}
+    patched(vim, "notify", function(message, level)
+      assert(level == vim.log.levels.ERROR, message)
+      notifications[#notifications + 1] = message
+    end, function()
+      for _, args in ipairs({ " start extra", "! start", " unknown", " export" }) do
+        vim.cmd("PairsTrace" .. args)
+      end
+    end)
+    eq(#notifications, 4)
+    local function complete(line)
+      return vim.fn.getcompletion(line, "cmdline", true)
+    end
+    eq(complete("PairsTrace st"), { "start", "stop" })
+    eq(complete("PairsTrace start "), {})
+    eq(complete("silent PairsTr! exp"), { "export" })
+    local directory = vim.fn.tempname()
+    vim.fn.mkdir(directory)
+    local path = directory .. "/trace #中文.json"
     vim.fn.writefile({ "" }, path)
-    local cmd = "PairsTrace export " .. path
-    assert(vim.tbl_contains(trace.complete(path, cmd, #cmd), path))
-    vim.fn.delete(path)
+    local prefix = directory .. "/trace"
+    local result = complete("PairsTrace! export " .. prefix)
+    eq(result, { prefix .. [[\ #中文.json]] })
+    eq(complete("PairsTrace! export " .. result[1] .. " "), {})
+    vim.cmd("PairsTrace! export " .. result[1])
+    assert(vim.json.decode(table.concat(vim.fn.readfile(path), "\n")).records)
+    vim.fn.delete(directory, "rf")
   end)
   if vim.env.PAIRS_TEST_PARSER_ROOT then
     test("trace: real parser literal context is retained without the tree", function()
