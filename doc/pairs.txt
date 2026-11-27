@@ -13,7 +13,7 @@ CONTENTS                                                               *pairs*
 ==============================================================================
 QUICK START                                                 *pairs-quickstart*
 
-Requires Neovim 0.12+ and Jacky-Lzx/base-tools.nvim. Disable competing
+Requires Neovim 0.12+ and Jacky-Lzx/base-tools.nvim 0.1.x. Disable competing
 automatic pairing engines. Tree-sitter support is optional.
 
 >lua
