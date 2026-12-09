@@ -18,7 +18,7 @@ local trace_control = trace_command(function(args)
 end)
 
 local commands = require("pairs.user_command")
-local group = require("base_tools.user_command").group
+local UserCommand = require("base_tools.user_command")
 commands.create_many({
   {
     "PairsRainbowToggle",
@@ -47,12 +47,13 @@ commands.create_many({
     {
       nargs = 1,
       desc = "Explain insertion before the cursor without editing text",
-      complete = function()
-        return { '"', "'", "(", ")", "[", "]", "{", "}", "<BS>", "<CR>", "<Space>", "<FastWrap>" }
+      complete = function(lead)
+        local keys = { '"', "'", "(", ")", "[", "]", "{", "}", "<BS>", "<CR>", "<Space>", "<FastWrap>" }
+        return UserCommand.match_candidates(keys, lead)
       end,
     },
   },
-  group("PairsTrace", {
+  UserCommand.group("PairsTrace", {
     on_unknown = trace_command(function(args)
       assert(#args.fargs == 1 and not args.bang, "pairs: use ! only with PairsTrace export {file}")
       error("pairs: expected start, stop, show, clear, or export {file}", 0)
