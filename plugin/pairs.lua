@@ -48,7 +48,8 @@ commands.create_many({
       nargs = 1,
       desc = "Explain insertion before the cursor without editing text",
       complete = function(lead)
-        local keys = { '"', "'", "(", ")", "[", "]", "{", "}", "<BS>", "<CR>", "<Space>", "<FastWrap>" }
+        local keys =
+          { '"', "'", "(", ")", "[", "]", "{", "}", "<BS>", "<CR>", "<Space>", "<FastWrap>" }
         return UserCommand.match_candidates(keys, lead)
       end,
     },
